@@ -154,16 +154,19 @@ export default function Projects() {
       {/* Section Header */}
       <header className="mb-16 max-w-4xl">
         <motion.h1
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
           className="text-6xl md:text-8xl font-black text-brand-orange mb-6 leading-[0.85]"
         >
           <span>{t('proj.title1')}</span><br /><span>{t('proj.title2')}</span>
         </motion.h1>
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+          viewport={{ once: true }}
+          transition={{ type: 'spring', stiffness: 300, damping: 25, delay: 0.08 }}
           className="text-xl text-on-surface-variant font-medium leading-relaxed"
         >
           {t('proj.subtitle')}
@@ -176,10 +179,11 @@ export default function Projects() {
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
             return (
-              <button
+              <motion.button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`relative rounded-full px-5 py-2 text-xs font-black uppercase tracking-wider transition-all duration-300 cursor-pointer ${isActive
+                whileTap={{ scale: 0.96 }}
+                className={`relative rounded-full px-5 py-2 text-xs font-black uppercase tracking-wider cursor-pointer ${isActive
                     ? 'text-black font-black'
                     : 'text-on-surface-variant hover:text-on-surface'
                   }`}
@@ -188,11 +192,11 @@ export default function Projects() {
                   <motion.div
                     layoutId="activeFilter"
                     className="absolute inset-0 bg-brand-orange rounded-full z-0"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                   />
                 )}
                 <span className="relative z-10">{t(`proj.filter.${cat}`)}</span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -208,11 +212,13 @@ export default function Projects() {
             <motion.article
               key={project.id}
               layout
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 0.3 }}
-              className={`${project.colSpan} bg-surface-default rounded-3xl border border-outline overflow-hidden flex flex-col group shadow-xl shadow-black/[0.01] hover:shadow-black/[0.03] transition-all hover:border-brand-orange/40 cursor-pointer`}
+              exit={{ opacity: 0, scale: 0.96 }}
+              whileHover={{ y: -4, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+              className={`${project.colSpan} bg-surface-default rounded-3xl border border-outline overflow-hidden flex flex-col group shadow-xl shadow-black/[0.01] hover:shadow-black/[0.04] transition-colors hover:border-brand-orange/40 cursor-pointer`}
               onClick={() => setSelectedProject(project)}
             >
               {/* Card Image Container */}
@@ -307,26 +313,30 @@ export default function Projects() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
               onClick={() => setSelectedProject(null)}
               className="absolute inset-0 bg-black/75 backdrop-blur-md cursor-pointer"
             />
 
             {/* Modal Window */}
             <motion.div
-              initial={{ opacity: 0, y: 50, scale: 0.95 }}
+              initial={{ opacity: 0, y: 8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 50, scale: 0.95 }}
-              transition={{ type: 'spring', duration: 0.5 }}
+              exit={{ opacity: 0, y: 6, scale: 0.97, transition: { duration: 0.15, ease: [0.23, 1, 0.32, 1] } }}
+              transition={{ type: 'spring', stiffness: 380, damping: 28 }}
               className="relative w-full max-w-4xl bg-surface-default border border-outline rounded-3xl overflow-hidden shadow-2xl z-10 max-h-[90vh] flex flex-col"
             >
               {/* Close button */}
-              <button
+              <motion.button
                 onClick={() => setSelectedProject(null)}
-                className="absolute top-6 right-6 p-2 rounded-full bg-outline hover:bg-brand-orange hover:text-black transition-all cursor-pointer z-20 flex items-center justify-center"
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                className="absolute top-6 right-6 p-2 rounded-full bg-outline hover:bg-brand-orange hover:text-black transition-colors cursor-pointer z-20 flex items-center justify-center"
                 aria-label={t('proj.close')}
               >
                 <X className="w-5 h-5" />
-              </button>
+              </motion.button>
 
               {/* Scrollable Modal Content */}
               <div className="overflow-y-auto flex-grow">
@@ -434,25 +444,29 @@ export default function Projects() {
               {/* Modal Footer */}
               <div className="p-6 md:px-10 border-t border-outline flex items-center justify-end gap-4 bg-outline/10">
                 {selectedProject.link && (
-                  <a
+                  <motion.a
                     href={selectedProject.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-brand-orange text-black px-6 py-2.5 text-xs font-black uppercase tracking-wider hover:bg-brand-orange/90 transition-colors cursor-pointer"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="inline-flex items-center gap-2 rounded-full bg-brand-orange text-black px-6 py-2.5 text-xs font-black uppercase tracking-wider hover:brightness-110 transition-all cursor-pointer"
                   >
                     Live Demo <ExternalLink className="w-4 h-4" />
-                  </a>
+                  </motion.a>
                 )}
 
                 {selectedProject.github ? (
-                  <a
+                  <motion.a
                     href={selectedProject.github}
                     target="_blank"
                     rel="noopener noreferrer"
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.97 }}
                     className="inline-flex items-center gap-2 rounded-full border border-outline hover:border-brand-orange text-on-surface px-6 py-2.5 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     GitHub <Github className="w-4 h-4" />
-                  </a>
+                  </motion.a>
                 ) : (
                   <div className="inline-flex items-center gap-2 rounded-full border border-outline text-on-surface-variant/40 px-6 py-2.5 text-xs font-black uppercase tracking-wider">
                     Private Code <Lock className="w-4 h-4" />

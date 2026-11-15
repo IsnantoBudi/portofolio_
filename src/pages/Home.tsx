@@ -75,8 +75,9 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
 
         {/* Badge */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 10, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 350, damping: 25 }}
           className="mb-6"
         >
           <span className="px-3 py-1 bg-brand-orange text-black text-[10px] font-bold uppercase tracking-widest rounded-full">
@@ -86,9 +87,9 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
 
         {/* Name */}
         <motion.h1
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.05 }}
           className="text-[60px] sm:text-[80px] lg:text-[110px] font-black leading-[0.85] tracking-tighter uppercase text-brand-orange"
         >
           <span>Isnanto</span><br/>
@@ -98,9 +99,9 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
 
         {/* Tagline */}
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.12 }}
           className="mt-8 text-lg md:text-xl text-on-surface-variant leading-relaxed max-w-xl font-medium"
         >
           {t('home.tagline')}
@@ -108,26 +109,30 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
 
         {/* CTA Buttons */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.18 }}
           className="flex flex-col sm:flex-row gap-4 mt-12"
         >
           {/* Primary */}
-          <button
+          <motion.button
             onClick={handleGoProjects}
-            className="bg-brand-orange text-black px-10 py-5 rounded-full font-bold uppercase text-[10px] tracking-widest hover:brightness-110 transition-all flex items-center justify-center gap-3 shadow-lg shadow-brand-orange/20"
+            whileHover={{ y: -2, transition: { duration: 0.15 } }}
+            whileTap={{ scale: 0.97 }}
+            className="bg-brand-orange text-black px-10 py-5 rounded-full font-bold uppercase text-[10px] tracking-widest hover:brightness-110 transition-all flex items-center justify-center gap-3 shadow-lg shadow-brand-orange/20 cursor-pointer"
           >
             {t('home.cta.primary')} <ArrowRight className="w-4 h-4" />
-          </button>
+          </motion.button>
 
           {/* Secondary — border-outline renders correctly on both modes */}
-          <button
+          <motion.button
             onClick={handleGoContact}
-            className="border border-outline text-on-surface px-10 py-5 rounded-full font-bold uppercase text-[10px] tracking-widest ring-1 ring-inset ring-outline hover:bg-brand-orange hover:text-black hover:border-brand-orange hover:ring-brand-orange transition-all flex items-center justify-center"
+            whileHover={{ y: -2, transition: { duration: 0.15 } }}
+            whileTap={{ scale: 0.97 }}
+            className="border border-outline text-on-surface px-10 py-5 rounded-full font-bold uppercase text-[10px] tracking-widest ring-1 ring-inset ring-outline hover:bg-brand-orange hover:text-black hover:border-brand-orange hover:ring-brand-orange transition-all flex items-center justify-center cursor-pointer"
           >
             {t('home.cta.secondary')}
-          </button>
+          </motion.button>
         </motion.div>
       </div>
 
@@ -155,9 +160,9 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
 
           {/* Latest Project */}
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 26, delay: 0.22 }}
           >
             <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-2">
               {t('home.latestProject')}
@@ -172,9 +177,9 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
 
           {/* Stats */}
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 26, delay: 0.28 }}
             className="space-y-3"
           >
             {stats.map((stat) => (
@@ -194,22 +199,25 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
 
           {/* Tech Badges */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.6 }}
+            transition={{ type: 'spring', stiffness: 350, damping: 25, delay: 0.34 }}
             className="flex gap-3"
           >
             {techLogos.map((tech) => (
-              <a
+              <motion.a
                 key={tech.name}
                 href={tech.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={tech.name}
-                className="w-12 h-12 rounded-full border border-outline bg-surface-default text-on-surface flex items-center justify-center hover:bg-brand-orange hover:text-black hover:border-brand-orange hover:-translate-y-1 transition-all"
+                whileHover={{ y: -3, scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                className="w-12 h-12 rounded-full border border-outline bg-surface-default text-on-surface flex items-center justify-center hover:bg-brand-orange hover:text-black hover:border-brand-orange transition-colors cursor-pointer"
               >
                 {tech.icon}
-              </a>
+              </motion.a>
             ))}
           </motion.div>
 
