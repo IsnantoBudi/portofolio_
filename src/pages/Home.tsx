@@ -1,9 +1,10 @@
 import React, { useCallback } from 'react';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { ArrowRight } from 'lucide-react';
 import type { Screen } from '../types';
 import profileImg from '../assets/images/regenerated_image_1778572180933.webp';
 import { useLanguage } from '../contexts/LanguageContext';
+import { HeroMotionBackdrop } from '../components/MotionGraphics';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -54,6 +55,9 @@ const techLogos: TechLogo[] = [
   },
 ];
 
+const delayVar = (ms: number): React.CSSProperties =>
+  ({ '--mg-delay': `${ms}ms` } as React.CSSProperties);
+
 // ── Component ──────────────────────────────────────────────────────────────
 
 export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
@@ -69,77 +73,73 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
 
   return (
     <div className="relative min-h-[calc(100vh-80px)] flex flex-col md:flex-row overflow-hidden bg-background-main">
+      {/* Pure SVG + CSS Motion Graphics Layer (0 JS per frame) */}
+      <HeroMotionBackdrop />
 
       {/* ── Left Column: Hero Text ── */}
-      <div className="w-full md:w-2/3 flex flex-col justify-center px-6 md:px-12 py-20 border-r border-outline">
+      <div className="relative z-10 w-full md:w-2/3 flex flex-col justify-center px-6 md:px-12 py-20 border-r border-outline">
 
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 10, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-          className="mb-6"
-        >
-          <span className="px-3 py-1 bg-brand-orange text-black text-[10px] font-bold uppercase tracking-widest rounded-full">
+        {/* Badge — CSS GPU entrance so it never waits for JS hydration */}
+        <div className="mb-6 mg-hero-rise" style={delayVar(0)}>
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 bg-brand-orange text-black text-[10px] font-bold uppercase tracking-widest rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-black" aria-hidden="true" />
             {t('home.badge')}
           </span>
-        </motion.div>
+        </div>
 
-        {/* Name */}
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.05 }}
-          className="text-[60px] sm:text-[80px] lg:text-[110px] font-black leading-[0.85] tracking-tighter uppercase text-brand-orange"
-        >
-          <span>Isnanto</span><br/>
-          <span>Budi</span><br/>
-          <span>Nurrahman</span>
-        </motion.h1>
+        {/* Name (LCP element) — pure CSS masked rise keeps opacity:1 for fast LCP */}
+        <h1 className="text-[60px] sm:text-[80px] lg:text-[110px] font-black leading-[0.88] tracking-tighter uppercase text-brand-orange">
+          <span className="block overflow-hidden pb-1">
+            <span className="block mg-hero-mask" style={delayVar(0)}>Isnanto</span>
+          </span>
+          <span className="block overflow-hidden pb-1">
+            <span className="block mg-hero-mask" style={delayVar(75)}>Budi</span>
+          </span>
+          <span className="block overflow-hidden pb-1">
+            <span className="block mg-hero-mask" style={delayVar(135)}>Nurrahman</span>
+          </span>
+        </h1>
 
         {/* Tagline */}
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.12 }}
-          className="mt-8 text-lg md:text-xl text-on-surface-variant leading-relaxed max-w-xl font-medium"
+        <p
+          className="mt-8 text-lg md:text-xl text-on-surface-variant leading-relaxed max-w-xl font-medium mg-hero-rise"
+          style={delayVar(180)}
         >
           {t('home.tagline')}
-        </motion.p>
+        </p>
 
         {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.18 }}
-          className="flex flex-col sm:flex-row gap-4 mt-12"
+        <div
+          className="flex flex-col sm:flex-row gap-4 mt-12 mg-hero-rise"
+          style={delayVar(240)}
         >
           {/* Primary */}
-          <motion.button
+          <m.button
             onClick={handleGoProjects}
             whileHover={{ y: -2, transition: { duration: 0.15 } }}
             whileTap={{ scale: 0.97 }}
-            className="bg-brand-orange text-black px-10 py-5 rounded-full font-bold uppercase text-[10px] tracking-widest hover:brightness-110 transition-all flex items-center justify-center gap-3 shadow-lg shadow-brand-orange/20 cursor-pointer"
+            className="group bg-brand-orange text-black px-10 py-5 rounded-full font-bold uppercase text-[10px] tracking-widest hover:brightness-110 flex items-center justify-center gap-3 shadow-lg shadow-brand-orange/20 cursor-pointer"
           >
-            {t('home.cta.primary')} <ArrowRight className="w-4 h-4" />
-          </motion.button>
+            {t('home.cta.primary')}
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+          </m.button>
 
           {/* Secondary — border-outline renders correctly on both modes */}
-          <motion.button
+          <m.button
             onClick={handleGoContact}
             whileHover={{ y: -2, transition: { duration: 0.15 } }}
             whileTap={{ scale: 0.97 }}
-            className="border border-outline text-on-surface px-10 py-5 rounded-full font-bold uppercase text-[10px] tracking-widest ring-1 ring-inset ring-outline hover:bg-brand-orange hover:text-black hover:border-brand-orange hover:ring-brand-orange transition-all flex items-center justify-center cursor-pointer"
+            className="border border-outline text-on-surface px-10 py-5 rounded-full font-bold uppercase text-[10px] tracking-widest ring-1 ring-inset ring-outline hover:bg-brand-orange hover:text-black hover:border-brand-orange hover:ring-brand-orange flex items-center justify-center cursor-pointer"
           >
             {t('home.cta.secondary')}
-          </motion.button>
-        </motion.div>
+          </m.button>
+        </div>
       </div>
 
       {/* ── Right Column: Profile & Stats ── */}
-      <div className="w-full md:w-1/3 flex flex-col bg-surface-default">
+      <div className="relative z-10 w-full md:w-1/3 flex flex-col bg-surface-default">
 
-        {/* Profile Photo — LCP element: fetchPriority + eager */}
+        {/* Profile Photo — LCP candidate: fetchPriority + eager + architectural frame ticks */}
         <div className="h-[400px] md:h-1/2 overflow-hidden bg-surface-default relative group">
           <img
             src={profileImg}
@@ -149,21 +149,26 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
             fetchPriority="high"
             loading="eager"
             decoding="async"
-            className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+            className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
           />
           {/* Gradient overlay for readability */}
           <div className="absolute inset-0 bg-gradient-to-t from-surface-default via-transparent to-transparent" />
+          {/* Precision Swiss viewfinder corner brackets */}
+          <span
+            className="pointer-events-none absolute top-5 left-5 w-4 h-4 border-t-2 border-l-2 border-brand-orange/80 transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1"
+            aria-hidden="true"
+          />
+          <span
+            className="pointer-events-none absolute top-5 right-5 w-4 h-4 border-t-2 border-r-2 border-brand-orange/80 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+            aria-hidden="true"
+          />
         </div>
 
         {/* Info Panel */}
         <div className="flex-1 px-8 md:px-12 pb-10 md:pb-12 flex flex-col justify-end gap-8">
 
           {/* Latest Project */}
-          <motion.div
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 26, delay: 0.22 }}
-          >
+          <div className="mg-hero-rise" style={delayVar(200)}>
             <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-2">
               {t('home.latestProject')}
             </p>
@@ -173,15 +178,10 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
             <p className="text-on-surface-variant text-sm mt-1 font-medium">
               {t('home.latestProject.desc')}
             </p>
-          </motion.div>
+          </div>
 
           {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 26, delay: 0.28 }}
-            className="space-y-3"
-          >
+          <div className="space-y-3 mg-hero-rise" style={delayVar(260)}>
             {stats.map((stat) => (
               <div
                 key={stat.label}
@@ -190,36 +190,31 @@ export default function Home({ onNavigate }: HomeProps): React.JSX.Element {
                 <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-hover/stat:text-brand-orange transition-colors">
                   {stat.label}
                 </span>
-                <span className="text-xs font-bold uppercase tracking-tight text-on-surface">
+                <span className="text-xs font-bold uppercase tracking-tight text-on-surface transition-transform duration-200 group-hover/stat:-translate-x-0.5">
                   {stat.value}
                 </span>
               </div>
             ))}
-          </motion.div>
+          </div>
 
           {/* Tech Badges */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 25, delay: 0.34 }}
-            className="flex gap-3"
-          >
+          <div className="flex gap-3 mg-hero-rise" style={delayVar(310)}>
             {techLogos.map((tech) => (
-              <motion.a
+              <m.a
                 key={tech.name}
                 href={tech.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={tech.name}
-                whileHover={{ y: -3, scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+                whileHover={{ y: -3, scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 20 }}
                 className="w-12 h-12 rounded-full border border-outline bg-surface-default text-on-surface flex items-center justify-center hover:bg-brand-orange hover:text-black hover:border-brand-orange transition-colors cursor-pointer"
               >
                 {tech.icon}
-              </motion.a>
+              </m.a>
             ))}
-          </motion.div>
+          </div>
 
         </div>
       </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import type { Screen } from '../types';
-import { motion, AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { 
   Moon, 
@@ -49,14 +50,16 @@ const Navbar = ({
     <header className="fixed top-0 left-0 w-full z-50 bg-surface-default/80 backdrop-blur-md border-b border-outline h-20">
       <div className="max-w-7xl mx-auto px-6 md:px-12 h-full flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <motion.button 
+          <m.button 
+            whileHover={{ x: 2 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => onNavigate('Home')}
-            className="text-xl font-black tracking-tighter uppercase text-brand-black hover:text-brand-orange transition-colors cursor-pointer"
+            className="text-xl font-black tracking-tighter uppercase text-brand-black hover:text-brand-orange transition-colors cursor-pointer flex items-center gap-1.5 group"
             aria-label="IBN - Go to Home"
           >
-            IBN
-          </motion.button>
+            <span>IBN</span>
+            <span className="w-1.5 h-1.5 bg-brand-orange inline-block transition-transform duration-300 group-hover:rotate-45" aria-hidden="true" />
+          </m.button>
         </div>
 
         {/* Desktop Navigation with fluid active underline */}
@@ -64,7 +67,7 @@ const Navbar = ({
           {navItems.map((item) => {
             const isActive = currentScreen === item.screen;
             return (
-              <motion.button
+              <m.button
                 key={item.screen}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => onNavigate(item.screen)}
@@ -75,27 +78,27 @@ const Navbar = ({
               >
                 {item.label}
                 {isActive && (
-                  <motion.div
+                  <m.div
                     layoutId="desktop-active-indicator"
                     className="absolute -bottom-1 left-0 right-0 h-[2px] bg-brand-orange rounded-full"
                     transition={NAV_SPRING}
                   />
                 )}
-              </motion.button>
+              </m.button>
             );
           })}
         </nav>
 
         <div className="flex items-center gap-4">
           {/* Language Switcher */}
-          <motion.button
+          <m.button
             whileTap={{ scale: 0.92 }}
             onClick={() => setLanguage(language === 'id' ? 'en' : 'id')}
             className="w-10 h-10 flex items-center justify-center rounded-full bg-outline hover:bg-brand-orange hover:text-black transition-colors text-on-surface text-[11px] font-bold uppercase tracking-widest relative overflow-hidden cursor-pointer"
             aria-label={`${language.toUpperCase()} - Toggle language`}
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.span
+              <m.span
                 key={language}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -104,19 +107,19 @@ const Navbar = ({
                 className="inline-block"
               >
                 {language}
-              </motion.span>
+              </m.span>
             </AnimatePresence>
-          </motion.button>
+          </m.button>
 
           {/* Theme Toggle */}
-          <motion.button 
+          <m.button 
             whileTap={{ scale: 0.92 }}
             onClick={toggleTheme}
             className="w-10 h-10 flex items-center justify-center rounded-full bg-outline hover:bg-brand-orange hover:text-black transition-colors text-on-surface relative overflow-hidden cursor-pointer"
             aria-label="Toggle theme"
           >
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 key={isDark ? 'dark' : 'light'}
                 initial={{ opacity: 0, rotate: -45, scale: 0.85 }}
                 animate={{ opacity: 1, rotate: 0, scale: 1 }}
@@ -124,12 +127,13 @@ const Navbar = ({
                 transition={{ duration: 0.16, ease: QUICK_EASE }}
               >
                 {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
-          </motion.button>
+          </m.button>
 
           {/* Resume Action */}
-          <motion.a 
+          <m.a 
+            whileHover={{ y: -1 }}
             whileTap={{ scale: 0.96 }}
             href="https://drive.google.com/file/d/1bf9NY3Fz48YKUiWngK4RkQ72qfOW9l_A/view?usp=sharing"
             target="_blank"
@@ -137,10 +141,10 @@ const Navbar = ({
             className="hidden md:flex bg-brand-black text-background-main px-8 py-3 rounded-button font-bold uppercase text-[10px] tracking-widest hover:bg-brand-orange hover:text-black transition-colors"
           >
             {t('nav.resume')}
-          </motion.a>
+          </m.a>
 
           {/* Mobile Menu Toggle Button */}
-          <motion.button 
+          <m.button 
             whileTap={{ scale: 0.92 }}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             className="md:hidden text-on-surface p-2 rounded-lg hover:bg-outline/50 transition-colors cursor-pointer" 
@@ -149,7 +153,7 @@ const Navbar = ({
           >
             <AnimatePresence mode="wait" initial={false}>
               {isMobileMenuOpen ? (
-                <motion.div
+                <m.div
                   key="close"
                   initial={{ opacity: 0, rotate: -90, scale: 0.85 }}
                   animate={{ opacity: 1, rotate: 0, scale: 1 }}
@@ -157,9 +161,9 @@ const Navbar = ({
                   transition={{ duration: 0.15, ease: QUICK_EASE }}
                 >
                   <X className="w-6 h-6" />
-                </motion.div>
+                </m.div>
               ) : (
-                <motion.div
+                <m.div
                   key="menu"
                   initial={{ opacity: 0, rotate: 90, scale: 0.85 }}
                   animate={{ opacity: 1, rotate: 0, scale: 1 }}
@@ -167,18 +171,18 @@ const Navbar = ({
                   transition={{ duration: 0.15, ease: QUICK_EASE }}
                 >
                   <Menu className="w-6 h-6" />
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
-          </motion.button>
+          </m.button>
         </div>
       </div>
 
-      {/* Mobile Drawer & Backdrop with spring physics and staggered item entry */}
+      {/* Mobile Drawer & Backdrop with spring physics */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <>
-            <motion.div
+            <m.div
               key="mobile-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -188,7 +192,7 @@ const Navbar = ({
               className="fixed inset-0 top-20 bg-black/40 backdrop-blur-sm z-30 md:hidden"
               aria-hidden="true"
             />
-            <motion.div
+            <m.div
               key="mobile-drawer"
               initial={{ opacity: 0, y: -16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -197,12 +201,9 @@ const Navbar = ({
               className="absolute top-20 left-0 w-full bg-surface-default border-b border-outline shadow-xl md:hidden flex flex-col p-6 gap-6 z-40"
             >
               <nav className="flex flex-col gap-6 text-sm font-bold uppercase tracking-widest">
-                {navItems.map((item, index) => (
-                  <motion.button
+                {navItems.map((item) => (
+                  <m.button
                     key={item.screen}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.035, duration: 0.18, ease: QUICK_EASE }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleMobileNav(item.screen)}
                     className={`text-left transition-colors cursor-pointer ${
@@ -212,12 +213,9 @@ const Navbar = ({
                     }`}
                   >
                     {item.label}
-                  </motion.button>
+                  </m.button>
                 ))}
-                <motion.a 
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: navItems.length * 0.035, duration: 0.18, ease: QUICK_EASE }}
+                <m.a 
                   whileTap={{ scale: 0.98 }}
                   href="https://drive.google.com/file/d/1bf9NY3Fz48YKUiWngK4RkQ72qfOW9l_A/view?usp=sharing"
                   target="_blank"
@@ -225,9 +223,9 @@ const Navbar = ({
                   className="text-brand-orange text-left border-t border-outline pt-6"
                 >
                   {t('nav.resume')}
-                </motion.a>
+                </m.a>
               </nav>
-            </motion.div>
+            </m.div>
           </>
         )}
       </AnimatePresence>
@@ -240,12 +238,14 @@ const Footer = ({ onNavigate }: { onNavigate: (screen: Screen) => void }) => {
     <footer className="h-16 w-full px-6 md:px-12 border-t border-outline flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.2em] text-on-surface-variant bg-surface-default">
       <div>© 2026 Isnanto Budi Nurrahman</div>
       <div className="hidden md:flex gap-8 italic normal-case font-medium">
-        <button 
+        <m.button
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.96 }}
           onClick={() => onNavigate('Home')}
           className="hover:text-brand-orange transition-colors cursor-pointer"
         >
           Back to top
-        </button>
+        </m.button>
       </div>
     </footer>
   );
@@ -261,22 +261,13 @@ export default function Layout({ children, currentScreen, onNavigate }: LayoutPr
     return false;
   });
 
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalScroll <= 0) {
-        setScrollProgress(0);
-        return;
-      }
-      const currentScroll = window.scrollY;
-      setScrollProgress(Math.min(100, Math.max(0, (currentScroll / totalScroll) * 100)));
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  // ponytail: MotionValue + useSpring eliminates 100% of scroll-driven React re-renders
+  const { scrollYProgress } = useScroll();
+  const smoothScaleX = useSpring(scrollYProgress, {
+    stiffness: 320,
+    damping: 36,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     if (isDark) {
@@ -299,14 +290,11 @@ export default function Layout({ children, currentScreen, onNavigate }: LayoutPr
         toggleTheme={toggleTheme} 
       />
       
-      {/* GPU-Accelerated Scroll Progress Bar (scaleX eliminates layout thrashing) */}
+      {/* GPU-Accelerated Scroll Progress Bar driven by MotionValue (zero re-renders) */}
       <div className="fixed top-20 left-0 w-full h-[2px] z-[49] bg-outline overflow-hidden pointer-events-none">
-        <div 
-          className="w-full h-full bg-brand-orange will-change-transform"
-          style={{ 
-            transform: `scaleX(${scrollProgress / 100})`,
-            transformOrigin: 'left'
-          }}
+        <m.div 
+          className="w-full h-full bg-brand-orange origin-left"
+          style={{ scaleX: smoothScaleX }}
         />
       </div>
 

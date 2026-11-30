@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence } from 'motion/react';
 import { Code, Database, Lightbulb, Cpu } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { RevealMask } from '../components/MotionGraphics';
 
 type SkillTab = 'all' | 'frontend' | 'backend' | 'concept' | 'tools';
+
+const VIEWPORT_ONCE = { once: true, margin: '-40px' } as const;
+const QUICK_EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Skills() {
   const { t } = useLanguage();
@@ -56,24 +61,19 @@ export default function Skills() {
     <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-24">
       {/* Header */}
       <header className="max-w-4xl mb-14">
-        <motion.h1 
-          initial={{ opacity: 0, y: 16 }}
+        <h1 className="text-6xl md:text-8xl font-black text-brand-orange mb-6 leading-[0.88]">
+          <RevealMask>{t('skills.title1')}</RevealMask>
+          <RevealMask delay={0.08}>{t('skills.title2')}</RevealMask>
+        </h1>
+        <m.p 
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: 'spring', stiffness: 280, damping: 28 }}
-          className="text-6xl md:text-8xl font-black text-brand-orange mb-6 leading-[0.85]"
-        >
-          <span>{t('skills.title1')}</span><br/><span>{t('skills.title2')}</span>
-        </motion.h1>
-        <motion.p 
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: 'spring', stiffness: 280, damping: 28, delay: 0.08 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 0.45, delay: 0.12, ease: QUICK_EASE }}
           className="text-xl text-on-surface-variant font-medium leading-relaxed"
         >
           {t('skills.subtitle')}
-        </motion.p>
+        </m.p>
       </header>
 
       {/* Filter Tabs matching Projects.tsx pattern */}
@@ -82,7 +82,7 @@ export default function Skills() {
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
-              <motion.button
+              <m.button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 whileTap={{ scale: 0.96 }}
@@ -93,27 +93,27 @@ export default function Skills() {
                 }`}
               >
                 {isActive && (
-                  <motion.div
+                  <m.div
                     layoutId="activeSkillTab"
                     className="absolute inset-0 bg-brand-orange rounded-full z-0"
                     transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                   />
                 )}
                 <span className="relative z-10">{tab.label}</span>
-              </motion.button>
+              </m.button>
             );
           })}
         </div>
       </div>
 
       {/* Animated Grid Container with popLayout mode */}
-      <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+      <m.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
         <AnimatePresence mode="popLayout">
           {filteredGroups.map((group) => (
-            <motion.div 
+            <m.div 
               layout
               key={group.id}
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{
@@ -122,12 +122,18 @@ export default function Skills() {
                 damping: 28,
                 opacity: { duration: 0.18, ease: 'easeOut' }
               }}
-              whileHover={{ y: -3, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
-              className="bg-surface-default rounded-2xl p-10 border border-outline shadow-xl shadow-black/[0.02] flex flex-col h-full hover:border-brand-orange/60 transition-colors group cursor-default"
+              whileHover={{ y: -4, transition: { duration: 0.18, ease: QUICK_EASE } }}
+              className="relative overflow-hidden bg-surface-default rounded-2xl p-10 border border-outline shadow-xl shadow-black/[0.02] flex flex-col h-full hover:border-brand-orange/60 transition-colors group cursor-default"
             >
+              {/* Hover top kinetic bar */}
+              <span
+                className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-brand-orange origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                aria-hidden="true"
+              />
+
               {/* Icon + Title */}
               <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 bg-brand-orange/10 rounded-xl flex items-center justify-center transition-transform group-hover:rotate-6 group-hover:bg-brand-orange/20">
+                <div className="w-12 h-12 bg-brand-orange/10 rounded-xl flex items-center justify-center transition-transform duration-200 group-hover:rotate-6 group-hover:bg-brand-orange/20">
                   <group.icon className="w-6 h-6 text-brand-orange" />
                 </div>
                 <h2 className="text-3xl font-black text-on-surface tracking-tight">{group.title}</h2>
@@ -138,32 +144,31 @@ export default function Skills() {
                 {group.description}
               </p>
 
-              {/* Skill Badges with smooth reveal & tactile hover (never scale(0)) */}
+              {/* Skill Badges — removed inner layout projection for lighter tab switches */}
               <div className="flex flex-wrap gap-2">
                 {group.skills.map((skill, sIdx) => (
-                  <motion.span
+                  <m.span
                     key={skill}
-                    layout
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.18, delay: sIdx * 0.02, ease: [0.23, 1, 0.32, 1] }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, delay: Math.min(sIdx * 0.02, 0.12), ease: QUICK_EASE }}
                     whileHover={{ scale: 1.04, y: -1 }}
                     whileTap={{ scale: 0.96 }}
                     className="border border-outline text-on-surface-variant px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest hover:border-brand-orange hover:text-brand-orange transition-colors cursor-default"
                   >
                     {skill}
-                  </motion.span>
+                  </m.span>
                 ))}
               </div>
-            </motion.div>
+            </m.div>
           ))}
 
           {/* Tools Card */}
           {showTools && (
-            <motion.div 
+            <m.div 
               layout
               key="tools-card"
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{
@@ -172,7 +177,7 @@ export default function Skills() {
                 damping: 28,
                 opacity: { duration: 0.18, ease: 'easeOut' }
               }}
-              whileHover={{ y: -3, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
+              whileHover={{ y: -3, transition: { duration: 0.18, ease: QUICK_EASE } }}
               className="col-span-1 md:col-span-2 lg:col-span-3 bg-brand-orange rounded-2xl p-10 flex flex-col md:flex-row items-center justify-between gap-10 shadow-xl shadow-brand-orange/10 cursor-default"
             >
               <div className="flex-1">
@@ -187,20 +192,20 @@ export default function Skills() {
 
               <div className="flex flex-wrap gap-3 justify-center md:justify-end md:max-w-md">
                 {tools.map(tool => (
-                  <motion.span
+                  <m.span
                     key={tool}
-                    whileHover={{ scale: 1.03, y: -1 }}
+                    whileHover={{ scale: 1.04, y: -1 }}
                     whileTap={{ scale: 0.96 }}
                     className="bg-black/10 text-black border border-black/20 px-5 py-2 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-brand-orange transition-colors cursor-default"
                   >
                     {tool}
-                  </motion.span>
+                  </m.span>
                 ))}
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

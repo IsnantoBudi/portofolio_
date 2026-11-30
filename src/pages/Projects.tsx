@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence } from 'motion/react';
 import { ArrowUpRight, Github, ExternalLink, X, Lock } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { RevealMask } from '../components/MotionGraphics';
 
 import tenantMasterImg from '../assets/images/tenant_master/home tenant master.webp';
 import schoolManagementImg from '../assets/images/project manajemen sekolah/project menejemen web.webp';
@@ -27,6 +29,9 @@ interface Project {
     features: string;
   };
 }
+
+const VIEWPORT_ONCE = { once: true, margin: '-40px' } as const;
+const QUICK_EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Projects() {
   const { t } = useLanguage();
@@ -153,24 +158,19 @@ export default function Projects() {
     <div className="max-w-7xl mx-auto px-6 md:px-12 py-12 md:py-24">
       {/* Section Header */}
       <header className="mb-16 max-w-4xl">
-        <motion.h1
-          initial={{ opacity: 0, y: 16 }}
+        <h1 className="text-6xl md:text-8xl font-black text-brand-orange mb-6 leading-[0.88]">
+          <RevealMask>{t('proj.title1')}</RevealMask>
+          <RevealMask delay={0.08}>{t('proj.title2')}</RevealMask>
+        </h1>
+        <m.p
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-          className="text-6xl md:text-8xl font-black text-brand-orange mb-6 leading-[0.85]"
-        >
-          <span>{t('proj.title1')}</span><br /><span>{t('proj.title2')}</span>
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25, delay: 0.08 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: 0.45, delay: 0.12, ease: QUICK_EASE }}
           className="text-xl text-on-surface-variant font-medium leading-relaxed"
         >
           {t('proj.subtitle')}
-        </motion.p>
+        </m.p>
       </header>
 
       {/* Category Filters */}
@@ -179,7 +179,7 @@ export default function Projects() {
           {categories.map((cat) => {
             const isActive = activeCategory === cat;
             return (
-              <motion.button
+              <m.button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 whileTap={{ scale: 0.96 }}
@@ -189,35 +189,35 @@ export default function Projects() {
                   }`}
               >
                 {isActive && (
-                  <motion.div
+                  <m.div
                     layoutId="activeFilter"
                     className="absolute inset-0 bg-brand-orange rounded-full z-0"
                     transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                   />
                 )}
                 <span className="relative z-10">{t(`proj.filter.${cat}`)}</span>
-              </motion.button>
+              </m.button>
             );
           })}
         </div>
       </div>
 
       {/* Bento Grid Gallery */}
-      <motion.div
+      <m.div
         layout
         className="grid grid-cols-1 md:grid-cols-12 gap-8"
       >
         <AnimatePresence mode="popLayout">
           {filteredProjects.map((project) => (
-            <motion.article
+            <m.article
               key={project.id}
               layout
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              whileHover={{ y: -4, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } }}
+              whileHover={{ y: -4, transition: { duration: 0.2, ease: QUICK_EASE } }}
               whileTap={{ scale: 0.985 }}
-              transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+              transition={{ duration: 0.25, ease: QUICK_EASE }}
               className={`${project.colSpan} bg-surface-default rounded-3xl border border-outline overflow-hidden flex flex-col group shadow-xl shadow-black/[0.01] hover:shadow-black/[0.04] transition-colors hover:border-brand-orange/40 cursor-pointer`}
               onClick={() => setSelectedProject(project)}
             >
@@ -226,14 +226,21 @@ export default function Projects() {
                 <img
                   src={project.image}
                   alt={project.title}
-                  className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-[transform,opacity] duration-700 ease-out group-hover:scale-105"
+                />
+                {/* Kinetic Swiss viewfinder corner accent */}
+                <span
+                  className="pointer-events-none absolute top-4 right-4 w-3.5 h-3.5 border-t-2 border-r-2 border-brand-orange opacity-0 scale-75 group-hover:opacity-100 group-hover:scale-100 transition-[transform,opacity] duration-300 ease-out"
+                  aria-hidden="true"
                 />
                 {/* Hover overlay gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8">
-                  <span className="text-[10px] font-black text-brand-orange uppercase tracking-widest mb-2">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 flex flex-col justify-end p-8">
+                  <span className="text-[10px] font-black text-brand-orange uppercase tracking-widest mb-2 translate-y-2 group-hover:translate-y-0 transition-transform duration-300 ease-out">
                     {t('proj.detail')}
                   </span>
-                  <p className="text-white text-xs line-clamp-2 opacity-90 font-medium">
+                  <p className="text-white text-xs line-clamp-2 opacity-90 font-medium translate-y-2 group-hover:translate-y-0 transition-transform duration-300 delay-75 ease-out">
                     {t(project.descriptionKey)}
                   </p>
                 </div>
@@ -261,7 +268,8 @@ export default function Projects() {
                 {/* Actions Footer */}
                 <div className="flex items-center justify-between border-t border-outline pt-5">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-black text-on-surface-variant uppercase tracking-widest group-hover:text-brand-orange transition-colors">
-                    {t('proj.detail')} <ArrowUpRight className="w-3.5 h-3.5" />
+                    {t('proj.detail')}
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
 
                   {/* Action Buttons */}
@@ -271,7 +279,7 @@ export default function Projects() {
                         href={project.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-full border border-outline hover:border-brand-orange hover:text-brand-orange hover:bg-brand-orange hover:text-black transition-all cursor-pointer flex items-center justify-center"
+                        className="p-2 rounded-full border border-outline hover:border-brand-orange hover:bg-brand-orange hover:text-black transition-colors cursor-pointer flex items-center justify-center"
                         aria-label="Live Demo"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -283,7 +291,7 @@ export default function Projects() {
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-full border border-outline hover:border-brand-orange hover:text-brand-orange hover:bg-brand-orange hover:text-black transition-all cursor-pointer flex items-center justify-center"
+                        className="p-2 rounded-full border border-outline hover:border-brand-orange hover:bg-brand-orange hover:text-black transition-colors cursor-pointer flex items-center justify-center"
                         aria-label="GitHub Repository"
                       >
                         <Github className="w-4 h-4" />
@@ -299,17 +307,17 @@ export default function Projects() {
                   </div>
                 </div>
               </div>
-            </motion.article>
+            </m.article>
           ))}
         </AnimatePresence>
-      </motion.div>
+      </m.div>
 
       {/* Detailed Case Study Modal */}
       <AnimatePresence>
         {selectedProject && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             {/* Backdrop */}
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -319,15 +327,15 @@ export default function Projects() {
             />
 
             {/* Modal Window */}
-            <motion.div
-              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+            <m.div
+              initial={{ opacity: 0, y: 10, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.97, transition: { duration: 0.15, ease: [0.23, 1, 0.32, 1] } }}
+              exit={{ opacity: 0, y: 6, scale: 0.97, transition: { duration: 0.15, ease: QUICK_EASE } }}
               transition={{ type: 'spring', stiffness: 380, damping: 28 }}
               className="relative w-full max-w-4xl bg-surface-default border border-outline rounded-3xl overflow-hidden shadow-2xl z-10 max-h-[90vh] flex flex-col"
             >
               {/* Close button */}
-              <motion.button
+              <m.button
                 onClick={() => setSelectedProject(null)}
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.94 }}
@@ -336,7 +344,7 @@ export default function Projects() {
                 aria-label={t('proj.close')}
               >
                 <X className="w-5 h-5" />
-              </motion.button>
+              </m.button>
 
               {/* Scrollable Modal Content */}
               <div className="overflow-y-auto flex-grow">
@@ -444,20 +452,20 @@ export default function Projects() {
               {/* Modal Footer */}
               <div className="p-6 md:px-10 border-t border-outline flex items-center justify-end gap-4 bg-outline/10">
                 {selectedProject.link && (
-                  <motion.a
+                  <m.a
                     href={selectedProject.link}
                     target="_blank"
                     rel="noopener noreferrer"
                     whileHover={{ y: -1 }}
                     whileTap={{ scale: 0.97 }}
-                    className="inline-flex items-center gap-2 rounded-full bg-brand-orange text-black px-6 py-2.5 text-xs font-black uppercase tracking-wider hover:brightness-110 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-full bg-brand-orange text-black px-6 py-2.5 text-xs font-black uppercase tracking-wider hover:brightness-110 transition-colors cursor-pointer"
                   >
                     Live Demo <ExternalLink className="w-4 h-4" />
-                  </motion.a>
+                  </m.a>
                 )}
 
                 {selectedProject.github ? (
-                  <motion.a
+                  <m.a
                     href={selectedProject.github}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -466,14 +474,14 @@ export default function Projects() {
                     className="inline-flex items-center gap-2 rounded-full border border-outline hover:border-brand-orange text-on-surface px-6 py-2.5 text-xs font-black uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     GitHub <Github className="w-4 h-4" />
-                  </motion.a>
+                  </m.a>
                 ) : (
                   <div className="inline-flex items-center gap-2 rounded-full border border-outline text-on-surface-variant/40 px-6 py-2.5 text-xs font-black uppercase tracking-wider">
                     Private Code <Lock className="w-4 h-4" />
                   </div>
                 )}
               </div>
-            </motion.div>
+            </m.div>
           </div>
         )}
       </AnimatePresence>

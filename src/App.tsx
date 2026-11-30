@@ -4,15 +4,41 @@
  */
 
 import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 import type { Screen } from './types';
 import Layout from './components/Layout';
 import Home from './pages/Home';
+import { KineticMarquee, ScrollDrawDivider } from './components/MotionGraphics';
+
+// ponytail: async domMax keeps initial bundle ~5KB while supporting layout/layoutId animations
+const loadMotionFeatures = () =>
+  import('./utils/motionFeatures').then((res) => res.default);
 
 const About = lazy(() => import('./pages/About'));
 const Experience = lazy(() => import('./pages/Experience'));
 const Skills = lazy(() => import('./pages/Skills'));
 const Projects = lazy(() => import('./pages/Projects'));
 const Contact = lazy(() => import('./pages/Contact'));
+
+const TECH_MARQUEE_ITEMS = [
+  'FULL-STACK ARCHITECTURE',
+  'ANGULAR',
+  'FLUTTER',
+  'GOLANG',
+  'SPRING BOOT',
+  'NEXT.JS',
+  'MULTI-TENANT SAAS',
+  'ENTERPRISE SYSTEMS',
+] as const;
+
+const CRAFT_MARQUEE_ITEMS = [
+  'CLEAN CODE',
+  'HIGH PERFORMANCE',
+  'API-FIRST DESIGN',
+  'CLOUD NATIVE',
+  'DOMAIN-DRIVEN',
+  'PRODUCTION READY',
+] as const;
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('Home');
@@ -87,27 +113,38 @@ export default function App() {
   }, []);
 
   return (
-    <Layout currentScreen={currentScreen} onNavigate={handleNavigate}>
-      <section id="home">
-        <Home onNavigate={handleNavigate} />
-      </section>
-      <Suspense fallback={<div className="h-screen flex items-center justify-center text-brand-orange font-bold uppercase tracking-widest">Loading...</div>}>
-        <section id="about">
-          <About />
-        </section>
-        <section id="experience">
-          <Experience />
-        </section>
-        <section id="skills">
-          <Skills />
-        </section>
-        <section id="projects">
-          <Projects />
-        </section>
-        <section id="contact">
-          <Contact />
-        </section>
-      </Suspense>
-    </Layout>
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={loadMotionFeatures} strict>
+        <Layout currentScreen={currentScreen} onNavigate={handleNavigate}>
+          <section id="home">
+            <Home onNavigate={handleNavigate} />
+          </section>
+
+          <KineticMarquee items={TECH_MARQUEE_ITEMS} accent />
+
+          <Suspense fallback={<div className="h-screen flex items-center justify-center text-brand-orange font-bold uppercase tracking-widest">Loading...</div>}>
+            <section id="about">
+              <About />
+            </section>
+            <ScrollDrawDivider index="02" label="EXPERIENCE" />
+            <section id="experience">
+              <Experience />
+            </section>
+            <ScrollDrawDivider index="03" label="CAPABILITIES" />
+            <section id="skills">
+              <Skills />
+            </section>
+            <KineticMarquee items={CRAFT_MARQUEE_ITEMS} reverse />
+            <section id="projects">
+              <Projects />
+            </section>
+            <ScrollDrawDivider index="05" label="INITIATE CONTACT" />
+            <section id="contact">
+              <Contact />
+            </section>
+          </Suspense>
+        </Layout>
+      </LazyMotion>
+    </MotionConfig>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { AnimatePresence } from 'motion/react';
 import { 
   Mail, 
   Linkedin, 
@@ -13,6 +14,7 @@ import {
   ArrowUpRight 
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { RevealMask } from '../components/MotionGraphics';
 
 interface FormData {
   name: string;
@@ -26,6 +28,7 @@ interface FormErrors {
 
 const SPRING_TAP = { type: 'spring', stiffness: 450, damping: 28 } as const;
 const VIEWPORT_ONCE = { once: true, margin: '-40px' } as const;
+const QUICK_EASE = [0.22, 1, 0.36, 1] as const;
 
 export default function Contact() {
   const { t } = useLanguage();
@@ -139,59 +142,56 @@ export default function Contact() {
 
           {/* Heading */}
           <div>
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
+            <m.div
+              initial={{ opacity: 0, y: -8 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={VIEWPORT_ONCE}
+              transition={{ duration: 0.35, ease: QUICK_EASE }}
               className="inline-flex items-center gap-2 mb-6"
             >
               <span className="w-2 h-2 rounded-full bg-brand-orange" />
               <span className="text-[10px] font-black uppercase tracking-[0.3em] text-on-surface-variant">
                 {t('contact.connect')}
               </span>
-            </motion.div>
+            </m.div>
 
-            <motion.h1
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={VIEWPORT_ONCE}
-              className="text-6xl md:text-8xl font-black text-brand-orange leading-[0.85] mb-6"
-            >
-              <span>{t('contact.title1')}</span><br /><span>{t('contact.title2')}</span>
-            </motion.h1>
+            <h1 className="text-6xl md:text-8xl font-black text-brand-orange leading-[0.88] mb-6">
+              <RevealMask>{t('contact.title1')}</RevealMask>
+              <RevealMask delay={0.08}>{t('contact.title2')}</RevealMask>
+            </h1>
 
-            <motion.p
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+            <m.p
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={VIEWPORT_ONCE}
-              transition={{ delay: 0.1 }}
+              transition={{ delay: 0.12, duration: 0.4, ease: QUICK_EASE }}
               className="text-base text-on-surface-variant font-medium leading-relaxed max-w-sm"
             >
               {t('contact.subtitle')}
-            </motion.p>
+            </m.p>
           </div>
 
           {/* Location badge */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
+          <m.div
+            initial={{ opacity: 0, x: -16 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={VIEWPORT_ONCE}
-            transition={{ delay: 0.15 }}
+            transition={{ delay: 0.15, duration: 0.4, ease: QUICK_EASE }}
             className="inline-flex items-center gap-3 bg-surface-default border border-outline rounded-full px-5 py-3 w-fit"
           >
             <MapPin className="w-4 h-4 text-brand-orange shrink-0" />
             <span className="text-xs font-bold text-on-surface uppercase tracking-wider">{t('contact.location')}</span>
-          </motion.div>
+          </m.div>
 
           {/* Contact links with tactile hover lift, one-click copy on email, and focus rings */}
           <div className="flex flex-col gap-3">
             {contactLinks.map((item, i) => (
-              <motion.div
+              <m.div
                 key={item.label}
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={VIEWPORT_ONCE}
-                transition={{ delay: 0.15 + i * 0.06, duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+                transition={{ delay: 0.15 + i * 0.055, duration: 0.24, ease: QUICK_EASE }}
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.99 }}
                 className="flex items-center gap-5 p-5 bg-surface-default rounded-2xl border border-outline hover:border-brand-orange group transition-colors duration-200 focus-within:ring-2 focus-within:ring-brand-orange"
@@ -209,7 +209,7 @@ export default function Contact() {
                   <p className="text-sm font-bold text-on-surface truncate group-hover:text-brand-orange transition-colors">{item.value}</p>
                 </a>
                 {item.label === 'Email' ? (
-                  <motion.button
+                  <m.button
                     type="button"
                     whileTap={{ scale: 0.92 }}
                     onClick={(e) => handleCopyEmail(e, item.value)}
@@ -217,39 +217,66 @@ export default function Contact() {
                     title={copied ? "Copied!" : "Copy email address"}
                     aria-label="Copy email address"
                   >
-                    {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                  </motion.button>
+                    <AnimatePresence mode="wait" initial={false}>
+                      {copied ? (
+                        <m.span
+                          key="copied"
+                          initial={{ opacity: 0, scale: 0.7 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.7 }}
+                          transition={{ duration: 0.15 }}
+                          className="block"
+                        >
+                          <Check className="w-4 h-4 text-emerald-500" />
+                        </m.span>
+                      ) : (
+                        <m.span
+                          key="copy"
+                          initial={{ opacity: 0, scale: 0.7 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.7 }}
+                          transition={{ duration: 0.15 }}
+                          className="block"
+                        >
+                          <Copy className="w-4 h-4" />
+                        </m.span>
+                      )}
+                    </AnimatePresence>
+                  </m.button>
                 ) : (
-                  <div className="text-on-surface-variant group-hover:text-brand-orange transition-colors duration-200 shrink-0">
+                  <div className="text-on-surface-variant group-hover:text-brand-orange transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0">
                     <ArrowUpRight className="w-4 h-4" />
                   </div>
                 )}
-              </motion.div>
+              </m.div>
             ))}
           </div>
 
           {/* Availability note */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={VIEWPORT_ONCE}
-            transition={{ delay: 0.3 }}
+            transition={{ delay: 0.28 }}
             className="flex items-start gap-3 pt-2"
           >
-            <div className="w-2 h-2 rounded-full bg-emerald-500 mt-1.5 shrink-0 animate-pulse" />
+            <span className="relative flex h-2 w-2 mt-1.5 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+            </span>
             <p className="text-xs text-on-surface-variant leading-relaxed">
               <span className="font-bold text-on-surface">{t('contact.available1')}</span><br />
               {t('contact.available2')}
             </p>
-          </motion.div>
+          </m.div>
         </div>
 
         {/* Right Column: Form */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={VIEWPORT_ONCE}
-          transition={{ delay: 0.1 }}
+          transition={{ delay: 0.1, duration: 0.45, ease: QUICK_EASE }}
           className="lg:col-span-7"
         >
           <div className="bg-surface-default border border-outline rounded-[32px] overflow-hidden shadow-sm">
@@ -296,7 +323,7 @@ export default function Contact() {
                   </label>
                   <AnimatePresence>
                     {errors.message && (
-                      <motion.span
+                      <m.span
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 4 }}
@@ -304,7 +331,7 @@ export default function Contact() {
                         className="text-[9px] font-bold text-rose-500 uppercase flex items-center gap-1"
                       >
                         <AlertCircle className="w-3 h-3" /> {errors.message}
-                      </motion.span>
+                      </m.span>
                     )}
                   </AnimatePresence>
                 </div>
@@ -325,31 +352,31 @@ export default function Contact() {
 
               {/* Responsive Submit Button with 0.65s black spinner on orange */}
               <div className="relative pt-2">
-                <motion.button
+                <m.button
                   type="submit"
                   disabled={isSubmitting}
                   whileHover={isSubmitting ? {} : { scale: 1.01 }}
                   whileTap={isSubmitting ? {} : { scale: 0.97 }}
                   transition={SPRING_TAP}
-                  className={`w-full bg-brand-orange text-black h-14 rounded-full text-xs font-black uppercase tracking-[0.2em] flex items-center justify-center gap-3 shadow-lg shadow-brand-orange/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 cursor-pointer ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:shadow-brand-orange/40'}`}
+                  className={`group w-full bg-brand-orange text-black h-14 rounded-full text-xs font-black uppercase tracking-[0.2em] flex items-center justify-center gap-3 shadow-lg shadow-brand-orange/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 cursor-pointer ${isSubmitting ? 'opacity-70 cursor-not-allowed' : 'hover:brightness-105'}`}
                 >
                   {isSubmitting ? (
-                    <motion.div
+                    <m.div
                       animate={{ rotate: 360 }}
                       transition={{ duration: 0.65, repeat: Infinity, ease: 'linear' }}
                       className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full"
                     />
                   ) : (
                     <>
-                      <Send className="w-4 h-4" />
+                      <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       {t('contact.form.submit')}
                     </>
                   )}
-                </motion.button>
+                </m.button>
 
                 <AnimatePresence>
                   {isSubmitted && (
-                    <motion.div
+                    <m.div
                       initial={{ opacity: 0, y: 8, scale: 0.97 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.96 }}
@@ -358,14 +385,14 @@ export default function Contact() {
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       {t('contact.form.success')}
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
               </div>
 
             </form>
           </div>
-        </motion.div>
+        </m.div>
 
       </div>
     </div>
@@ -394,7 +421,7 @@ function FormField({ id, label, placeholder, type, value, error, onChange }: For
         </label>
         <AnimatePresence>
           {error && (
-            <motion.span
+            <m.span
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }}
@@ -402,7 +429,7 @@ function FormField({ id, label, placeholder, type, value, error, onChange }: For
               className="text-[9px] font-bold text-rose-500 uppercase flex items-center gap-1"
             >
               <AlertCircle className="w-3 h-3" /> {error}
-            </motion.span>
+            </m.span>
           )}
         </AnimatePresence>
       </div>
